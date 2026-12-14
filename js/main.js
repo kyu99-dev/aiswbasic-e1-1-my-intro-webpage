@@ -159,13 +159,17 @@ const initTyping = () => {
 };
 
 /* =========================================================
-   6) Contact 폼 유효성 검사 (상태 → 렌더링 #3)
-      입력 → 유효성 상태 변경 → 에러 메시지 표시/숨김
+   6) Contact 폼 유효성 검사 + Formspree 실제 전송 (보너스)
+      입력 → 유효성 상태 변경 → 에러 메시지 표시/숨김 → fetch POST 전송
    ========================================================= */
 const initForm = () => {
   const form = document.querySelector("#contact-form");
+  const submitBtn = document.querySelector("#form-submit");
   const success = document.querySelector("#form-success");
+  const fail = document.querySelector("#form-fail");
+  const failText = document.querySelector("#form-fail-text");
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const defaultBtnHTML = submitBtn.innerHTML;
 
   const setError = (id, message) => {
     const group = document.querySelector(`#${id}`).closest(".form__group");
@@ -190,27 +194,65 @@ const initForm = () => {
   const validateField = (field) =>
     setError(field.id, validators[field.id](field.value));
 
+  const hideFeedback = () => {
+    success.hidden = true;
+    fail.hidden = true;
+  };
+
   // 실시간 input 검증
   ["name", "email", "message"].forEach((id) => {
     const field = document.querySelector(`#${id}`);
     field.addEventListener("input", () => {
       validateField(field);
-      success.hidden = true;
+      hideFeedback();
     });
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault(); // 기본 동작 방지
+    hideFeedback();
 
     const fields = ["name", "email", "message"].map((id) =>
       document.querySelector(`#${id}`)
     );
     const allValid = fields.map(validateField).every(Boolean);
+    if (!allValid) return;
 
-    if (allValid) {
+    const endpoint = form.getAttribute("action") || "";
+    if (!endpoint || endpoint.includes("YOUR_FORM_ID")) {
+      failText.textContent =
+        "Formspree 폼 ID가 아직 설정되지 않았습니다. index.html의 action URL을 본인 Form ID로 변경해주세요.";
+      fail.hidden = false;
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "전송 중...";
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        const msg =
+          data?.errors?.map((e) => e.message).join(", ") ||
+          "메시지 전송에 실패했습니다. 잠시 후 다시 시도해주세요.";
+        throw new Error(msg);
+      }
+
       success.hidden = false; // 성공 메시지 표시
       form.reset();
       fields.forEach((f) => f.closest(".form__group").classList.remove("invalid"));
+    } catch (error) {
+      failText.textContent = error.message;
+      fail.hidden = false;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = defaultBtnHTML;
     }
   });
 };
@@ -255,7 +297,7 @@ const initProjects = () => {
       <div class="state">
         <i class="fa-solid fa-triangle-exclamation state__icon" aria-hidden="true"></i>
         <p>${msg}</p>
-        <button class="btn btn--primary" id="retry-btn" type="button" style="margin-top:1rem">
+        <button class="btn btn--primary state__retry" id="retry-btn" type="button">
           <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> 다시 시도
         </button>
       </div>`);

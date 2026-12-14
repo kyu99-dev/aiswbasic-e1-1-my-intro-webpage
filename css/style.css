@@ -403,6 +403,7 @@ ul { list-style: none; }
   color: var(--color-text-muted);
 }
 .state__icon { font-size: 2.5rem; margin-bottom: var(--space-sm); color: var(--color-primary); }
+.state__retry { margin-top: var(--space-sm); }
 .spinner {
   width: 46px; height: 46px;
   margin: 0 auto var(--space-sm);
@@ -450,16 +451,23 @@ ul { list-style: none; }
   font-size: 0.82rem;
   min-height: 1rem;
 }
-.form__success {
+.form__success,
+.form__fail {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   justify-content: center;
-  color: var(--color-success);
   font-weight: 600;
-  background-color: rgba(0, 184, 148, 0.12);
   padding: var(--space-sm);
   border-radius: 10px;
+}
+.form__success {
+  color: var(--color-success);
+  background-color: rgba(0, 184, 148, 0.12);
+}
+.form__fail {
+  color: var(--color-danger);
+  background-color: rgba(214, 48, 49, 0.12);
 }
 
 /* =========================================================

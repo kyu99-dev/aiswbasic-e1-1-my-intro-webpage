@@ -179,7 +179,7 @@
           <p class="section__lead">협업·피드백·커피챗 모두 환영합니다. 편하게 남겨주세요.</p>
         </header>
 
-        <form class="contact__form reveal" id="contact-form" novalidate>
+        <form class="contact__form reveal" id="contact-form" action="https://formspree.io/f/xaejolza" method="POST" novalidate>
           <div class="form__group">
             <label for="name">이름</label>
             <input type="text" id="name" name="name" placeholder="홍길동" />
@@ -198,13 +198,18 @@
             <small class="form__error" id="message-error"></small>
           </div>
 
-          <button type="submit" class="btn btn--primary btn--block">
+          <button type="submit" class="btn btn--primary btn--block" id="form-submit">
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> 보내기
           </button>
 
           <p class="form__success" id="form-success" role="status" hidden>
             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
             메시지가 성공적으로 전송되었습니다!
+          </p>
+
+          <p class="form__fail" id="form-fail" role="alert" hidden>
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span id="form-fail-text">전송에 실패했습니다. 잠시 후 다시 시도해주세요.</span>
           </p>
         </form>
       </div>

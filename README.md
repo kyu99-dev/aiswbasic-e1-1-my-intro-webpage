@@ -18,7 +18,7 @@
 ### 모바일
 | 라이트 모드 | 다크 모드 |
 | :---: | :---: |
-| ![모바일 라이트](images/mobile-light.png) | ![모바일 다크](images/moblie-dark.png) |
+| ![모바일 라이트](images/mobile-light.png) | ![모바일 다크](images/mobile-dark.png) |
 
 ## 🛠 사용 기술
 
@@ -26,6 +26,7 @@
 - **CSS3** — CSS 변수(`:root`), Flexbox, Grid(`auto-fit`/`minmax`), 모바일 퍼스트 반응형
 - **JavaScript (ES6+)** — DOM 조작, 이벤트, `fetch`/`async`·`await`, Intersection Observer
 - **GitHub REST API** — 저장소 목록 동적 렌더링
+- **Formspree** — Contact 폼 실제 이메일 전송
 - **Font Awesome / Google Fonts** — 아이콘 및 웹 폰트
 
 ## 🧩 구현 선택 이유
@@ -97,7 +98,7 @@ Flexbox와 Grid는 용도가 다르기 때문에, 한 가지로 통일하기보�
 - ✅ 스크롤 시 네비게이션 스타일 변경
 - ✅ Contact 폼 유효성 검사 (필수값 + 이메일 형식 + 에러 메시지)
 - ✅ GitHub API 연동: 로딩 / 성공 / 에러(재시도) / 빈 상태 UI
-- ✅ (보너스) 언어별 프로젝트 필터링 · 타이핑 효과
+- ✅ (보너스) 언어별 프로젝트 필터링 · 타이핑 효과 · Formspree 실제 이메일 전송
 
 ## ⚙️ 설정 (중요)
 
@@ -130,7 +131,11 @@ const CONFIG = {
 ├── js/
 │   └── main.js       # 인터랙션, 폼 검증, GitHub API
 ├── images/
-│   └── profile.svg   # 프로필 이미지(플레이스홀더)
+│   ├── profile.png        # 프로필 이미지
+│   ├── desktop-light.png  # 데스크톱 라이트 스크린샷
+│   ├── desktop-dark.png   # 데스크톱 다크 스크린샷
+│   ├── mobile-light.png   # 모바일 라이트 스크린샷
+│   └── mobile-dark.png    # 모바일 다크 스크린샷
 └── README.md
 ```
 
