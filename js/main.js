@@ -7,7 +7,7 @@ const CONFIG = {
   SCROLL_NAV_THRESHOLD: 60, // 네비 배경 변경 기준 (README 명시)
   SCROLL_TOP_THRESHOLD: 300, // 스크롤탑 버튼 노출 기준 (README 명시)
   OBSERVER_THRESHOLD: 0.2, // Intersection Observer 임계값 (README 명시)
-  TYPING_WORDS: ["프론트엔드 개발자", "꾸준한 학습자", "문제 해결가"],
+  TYPING_WORDS: ["코디세이 학습자", "꾸준한 도전자", "문제 해결가"],
 };
 
 /* =========================================================
