@@ -13,6 +13,12 @@ const CONFIG = {
 /* =========================================================
    1) 다크 모드 토글 (상태 → 렌더링 #1)
       이벤트 → 테마 상태 변경 → 전체 화면 스타일 변경 + localStorage 저장
+
+      구현 근거
+      - 테마는 버튼 하나가 아니라 문서 전체 색상 체계에 영향을 주는 전역 상태이므로,
+        개별 요소보다 documentElement(html)에 상태를 부여하는 방식이 적합함.
+      - data-theme 속성과 함께 classList.toggle("dark", isDark)를 동기화해
+        전역 CSS 변수 전환과 클래스 기반 테마 선택자(.dark) 모두 일관되게 동작하도록 구성함.
    ========================================================= */
 const initTheme = () => {
   const root = document.documentElement;
@@ -25,14 +31,19 @@ const initTheme = () => {
   const initial = saved || (prefersDark ? "dark" : "light");
 
   const applyTheme = (theme) => {
-    root.setAttribute("data-theme", theme);
     const isDark = theme === "dark";
+    // 전역 테마 상태를 html 루트에 속성(data-theme)과 클래스(.dark)로 동기화한다.
+    root.setAttribute("data-theme", theme);
+    root.classList.toggle("dark", isDark);
     icon.className = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
     toggleBtn.setAttribute("aria-pressed", String(isDark));
   };
 
   applyTheme(initial);
 
+  // 이벤트 속성(onclick) 대신 addEventListener를 사용해
+  // 마크업과 동작을 분리하고, 이후 같은 요소에 다른 동작이 추가되어도
+  // 충돌 없이 유지보수할 수 있도록 했다.
   toggleBtn.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     applyTheme(next);
@@ -42,6 +53,11 @@ const initTheme = () => {
 
 /* =========================================================
    2) 햄버거 메뉴 토글
+
+      구현 근거
+      - 메뉴 열림/닫힘은 DOM의 시각 상태를 직접 바꾸는 상호작용이므로 class 토글이 적합함.
+      - addEventListener를 사용해 구조(HTML)와 동작(JS)을 분리했고,
+        링크 클릭 닫기 동작도 별도 함수로 분리해 재사용성과 유지보수성을 높임.
    ========================================================= */
 const initNavToggle = () => {
   const toggle = document.querySelector("#nav-toggle");
@@ -202,13 +218,24 @@ const initForm = () => {
 /* =========================================================
    7) GitHub API 연동 (상태 → 렌더링 #2)
       fetch + async/await → 로딩/성공/에러/빈 상태 렌더링
+
+      구현 근거
+      - CONFIG는 사용자명, threshold처럼 실행 전부터 정해진 "고정 설정값"만 모아둠.
+      - 반면 저장소 목록과 선택된 필터 언어처럼 실행 중 달라지는 값은 전용 state 객체로 분리해 관리함.
+      - 상태 변경 시 이전 값과 비교(state.selectedLanguage === lang)해 불필요한 리렌더를 방지하고,
+        동적 필터 버튼에는 상위 컨테이너 이벤트 위임을 적용해 중복 리스너 등록을 막음.
    ========================================================= */
 const initProjects = () => {
   const statusEl = document.querySelector("#projects-status");
   const gridEl = document.querySelector("#projects-grid");
   const filtersEl = document.querySelector("#project-filters");
 
-  let allRepos = [];
+  // 실행 중 변경되는 프로젝트 상태 전용 객체.
+  // CONFIG(고정 설정)와 분리해 필터링/재렌더링의 단일 기준 데이터로 사용한다.
+  const state = {
+    allRepos: [],
+    selectedLanguage: "All",
+  };
 
   const renderState = (html) => {
     statusEl.innerHTML = html;
@@ -269,28 +296,38 @@ const initProjects = () => {
   const renderFilters = () => {
     const languages = [
       "All",
-      ...new Set(allRepos.map((r) => r.language).filter(Boolean)),
+      ...new Set(state.allRepos.map((r) => r.language).filter(Boolean)),
     ];
     filtersEl.hidden = false;
     filtersEl.innerHTML = languages
       .map(
-        (lang, i) =>
-          `<button class="filter-btn ${i === 0 ? "active" : ""}" data-lang="${lang}" type="button">${lang}</button>`
+        (lang) =>
+          `<button class="filter-btn ${lang === state.selectedLanguage ? "active" : ""}" data-lang="${lang}" type="button">${lang}</button>`
       )
       .join("");
-
-    filtersEl.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const { lang } = btn.dataset;
-        filtersEl
-          .querySelectorAll(".filter-btn")
-          .forEach((b) => b.classList.toggle("active", b === btn));
-        const filtered =
-          lang === "All" ? allRepos : allRepos.filter((r) => r.language === lang);
-        renderCards(filtered);
-      });
-    });
   };
+
+  // 동적으로 생성되는 필터 버튼은 상위 요소(#project-filters)에 이벤트 위임으로 한 번만 등록해
+  // 재렌더링 시 중복 등록을 방지하고 유지보수성을 높인다.
+  filtersEl.addEventListener("click", (event) => {
+    const btn = event.target.closest(".filter-btn");
+    if (!btn) return;
+
+    const { lang } = btn.dataset;
+    // 이미 선택된 필터를 다시 클릭한 경우 불필요한 DOM 리렌더링을 건너뛴다.
+    if (state.selectedLanguage === lang) return;
+
+    state.selectedLanguage = lang;
+    filtersEl
+      .querySelectorAll(".filter-btn")
+      .forEach((b) => b.classList.toggle("active", b === btn));
+
+    const filtered =
+      lang === "All"
+        ? state.allRepos
+        : state.allRepos.filter((r) => r.language === lang);
+    renderCards(filtered);
+  });
 
   async function loadRepos() {
     showLoading();
@@ -310,16 +347,17 @@ const initProjects = () => {
       const data = await response.json();
 
       // 포크가 아닌 저장소 우선, 스타 순 정렬
-      allRepos = data
+      state.allRepos = data
         .filter((repo) => !repo.fork)
         .sort((a, b) => b.stargazers_count - a.stargazers_count);
+      state.selectedLanguage = "All";
 
-      if (allRepos.length === 0) {
+      if (state.allRepos.length === 0) {
         showEmpty();
         return;
       }
 
-      renderCards(allRepos);
+      renderCards(state.allRepos);
       renderFilters();
     } catch (error) {
       showError(error.message);

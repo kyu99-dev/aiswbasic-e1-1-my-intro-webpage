@@ -36,8 +36,9 @@
   --header-h: 68px;
 }
 
-/* 다크 모드용 CSS 변수 */
-[data-theme="dark"] {
+/* 다크 모드용 CSS 변수 (data-theme 속성 및 .dark 클래스 병행 지원) */
+[data-theme="dark"],
+:root.dark {
   --color-primary: #a29bfe;
   --color-primary-dark: #8b7ff0;
   --color-accent: #00cec9;
@@ -154,8 +155,24 @@ ul { list-style: none; }
   color: var(--color-primary);
 }
 .nav__menu {
+  position: fixed;
+  inset: var(--header-h) 0 auto 0;
   display: flex;
-  gap: var(--space-md);
+  flex-direction: column;
+  gap: var(--space-sm);
+  background-color: var(--color-card);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow);
+  transform: translateY(-120%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--transition), opacity var(--transition);
+}
+.nav__menu.active {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
 }
 .nav__link {
   font-weight: 500;
@@ -188,9 +205,9 @@ ul { list-style: none; }
 }
 .theme-toggle:hover { color: var(--color-primary); border-color: var(--color-primary); transform: rotate(-15deg); }
 
-/* Hamburger */
+/* Hamburger (모바일 기본 노출, 태블릿 이상에서 숨김) */
 .nav__toggle {
-  display: none;
+  display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
@@ -520,34 +537,34 @@ ul { list-style: none; }
 
 /* =========================================================
    Responsive — Mobile First
-   모바일에서는 메뉴 숨김 + 햄버거 노출
-   ========================================================= */
-@media (max-width: 767px) {
-  .nav__toggle { display: flex; }
 
-  .nav__menu {
-    position: fixed;
-    inset: var(--header-h) 0 auto 0;
-    flex-direction: column;
-    gap: var(--space-sm);
-    background-color: var(--color-card);
-    padding: var(--space-md);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow);
-    transform: translateY(-120%);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform var(--transition), opacity var(--transition);
-  }
-  .nav__menu.active {
-    transform: translateY(0);
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
+   - 기본 스타일을 모바일 기준으로 먼저 작성하고,
+     더 넓은 화면은 min-width 미디어쿼리로만 점진 확장했다.
+   - 이렇게 하면 작은 화면에서 핵심 콘텐츠와 구조를 먼저 보장할 수 있고,
+     필요한 스타일만 위로 쌓는 방식이라 반응형 설계 흐름이 명확해진다.
+   - 모바일에서는 기본으로 햄버거 메뉴를 노출하고, 태블릿(768px) 이상에서
+     가로 네비게이션으로 확장한다.
+   ========================================================= */
 
 /* Tablet (768px 이상) */
 @media (min-width: 768px) {
+  .nav__toggle { display: none; }
+
+  .nav__menu {
+    position: static;
+    inset: auto;
+    flex-direction: row;
+    gap: var(--space-md);
+    background-color: transparent;
+    padding: 0;
+    border-bottom: none;
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+
   .about__grid { grid-template-columns: 320px 1fr; }
 }
 
