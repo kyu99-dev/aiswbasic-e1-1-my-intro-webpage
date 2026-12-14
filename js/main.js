@@ -410,6 +410,28 @@ const initProjects = () => {
 };
 
 /* =========================================================
+   8) Magic 이스터에그 (다이아몬드 3 카드)
+   ========================================================= */
+const initMagic = () => {
+  const trigger = document.querySelector("#magic-btn");
+  const modal = document.querySelector("#magic-modal");
+  if (!trigger || !modal) return;
+
+  const openModal = () => {
+    modal.hidden = false;
+  };
+  const closeModal = () => {
+    modal.hidden = true;
+  };
+
+  trigger.addEventListener("click", openModal);
+  modal.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) closeModal();
+  });
+};
+
+/* =========================================================
    초기화
    ========================================================= */
 const init = () => {
@@ -421,6 +443,7 @@ const init = () => {
   initTyping();
   initForm();
   initProjects();
+  initMagic();
 };
 
 document.addEventListener("DOMContentLoaded", init);

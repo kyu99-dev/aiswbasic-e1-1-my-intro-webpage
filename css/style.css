@@ -485,7 +485,21 @@ ul { list-style: none; }
   align-items: center;
   text-align: center;
 }
-.footer__copy { color: var(--color-text-muted); font-size: 0.9rem; }
+.footer__copy {
+  color: var(--color-text-muted);
+  font-size: clamp(0.72rem, 2.4vw, 0.9rem);
+  white-space: nowrap;
+}
+.footer__magic {
+  display: inline;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 0.25rem;
+  font: inherit;
+  color: inherit;
+  cursor: inherit;
+}
 .footer__social { display: flex; gap: var(--space-sm); }
 .footer__social a {
   width: 40px; height: 40px;
@@ -526,6 +540,70 @@ ul { list-style: none; }
 }
 .scroll-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
 .scroll-top:hover { background-color: var(--color-primary-dark); transform: translateY(-4px); }
+
+/* =========================================================
+   Magic Easter Egg (3 of Diamonds)
+   ========================================================= */
+.magic-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  padding: var(--space-md);
+}
+.magic-card {
+  position: relative;
+  width: 220px;
+  height: 310px;
+  background-color: #ffffff;
+  color: #d63031;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  animation: magicCardPop 0.35s ease;
+}
+.magic-card__corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.magic-card__corner--top { top: 14px; left: 16px; }
+.magic-card__corner--bottom {
+  bottom: 14px;
+  right: 16px;
+  transform: rotate(180deg);
+}
+.magic-card__rank { font-size: 1.6rem; }
+.magic-card__suit { font-size: 1.35rem; }
+.magic-card__pips {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 210px;
+  font-size: 3.2rem;
+  line-height: 1;
+}
+@keyframes magicCardPop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotateY(70deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
 
 /* =========================================================
    Scroll Reveal Animation

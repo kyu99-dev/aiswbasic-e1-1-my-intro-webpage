@@ -219,7 +219,7 @@
   <!-- ===== Footer ===== -->
   <footer class="footer">
     <div class="container footer__container">
-      <p class="footer__copy">&copy; <span id="year"></span> kyu99-dev — Built from scratch with HTML · CSS · JS</p>
+      <p class="footer__copy">&copy; <span id="year"></span> kyu99-dev — Built from scratch with HTML · CSS · JS <button class="footer__magic" id="magic-btn" type="button">magic</button></p>
       <ul class="footer__social">
         <li>
           <a href="https://github.com/kyu99-dev" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
@@ -244,5 +244,24 @@
   <button class="scroll-top" id="scroll-top" type="button" aria-label="맨 위로 이동">
     <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
   </button>
+
+  <!-- ===== Magic Easter Egg (3 of Diamonds) ===== -->
+  <div class="magic-modal" id="magic-modal" role="dialog" aria-modal="true" aria-label="다이아몬드 3 카드" hidden>
+    <div class="magic-card">
+      <div class="magic-card__corner magic-card__corner--top">
+        <span class="magic-card__rank">3</span>
+        <span class="magic-card__suit">♦</span>
+      </div>
+      <div class="magic-card__pips" aria-hidden="true">
+        <span>♦</span>
+        <span>♦</span>
+        <span>♦</span>
+      </div>
+      <div class="magic-card__corner magic-card__corner--bottom" aria-hidden="true">
+        <span class="magic-card__rank">3</span>
+        <span class="magic-card__suit">♦</span>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
