@@ -550,6 +550,7 @@ ul { list-style: none; }
   z-index: 200;
   display: grid;
   place-items: center;
+  perspective: 1000px;
   background-color: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
   padding: var(--space-md);
@@ -558,15 +559,65 @@ ul { list-style: none; }
   position: relative;
   width: 220px;
   height: 310px;
-  background-color: #ffffff;
-  color: #d63031;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+  user-select: none;
+  cursor: pointer;
+  animation: magicCardAppear 0.25s ease;
+}
+.magic-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.magic-card__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
   border-radius: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.magic-card__face--back {
+  background-color: #ffffff;
+  padding: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: grid;
+}
+.magic-card__back-pattern {
+  border-radius: 10px;
+  border: 2px solid #6c5ce7;
+  background-color: #2d2363;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(162, 155, 254, 0.22) 0,
+      rgba(162, 155, 254, 0.22) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(162, 155, 254, 0.22) 0,
+      rgba(162, 155, 254, 0.22) 2px,
+      transparent 2px,
+      transparent 10px
+    );
   display: grid;
   place-items: center;
-  user-select: none;
-  animation: magicCardPop 0.35s ease;
+}
+.magic-card__back-pattern::after {
+  content: "✦";
+  font-size: 2.2rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+.magic-card__face--front {
+  background-color: #ffffff;
+  color: #1e1e2e;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+}
+.magic-card__face--front.is-red {
+  color: #d63031;
 }
 .magic-card__corner {
   position: absolute;
@@ -594,14 +645,39 @@ ul { list-style: none; }
   font-size: 3.2rem;
   line-height: 1;
 }
-@keyframes magicCardPop {
+.magic-card__pips--grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.35rem 1.4rem;
+  place-items: center;
+  height: auto;
+  font-size: 2.3rem;
+}
+.magic-card__pips--single {
+  justify-content: center;
+  font-size: 4.5rem;
+}
+.magic-card__court {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 3.4rem;
+  line-height: 1;
+}
+.magic-card__court-suit {
+  font-size: 2.4rem;
+}
+@keyframes magicCardAppear {
   from {
     opacity: 0;
-    transform: scale(0.85) rotateY(70deg);
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
-    transform: scale(1) rotateY(0deg);
+    transform: scale(1);
   }
 }
 

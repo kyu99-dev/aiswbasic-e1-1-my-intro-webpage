@@ -410,21 +410,89 @@ const initProjects = () => {
 };
 
 /* =========================================================
-   8) Magic 이스터에그 (다이아몬드 3 카드)
+   8) Magic 이스터에그 (뒷면 → 클릭 시 뒤집기 / Shift+클릭 시 3♦ 고정)
    ========================================================= */
 const initMagic = () => {
   const trigger = document.querySelector("#magic-btn");
   const modal = document.querySelector("#magic-modal");
-  if (!trigger || !modal) return;
+  const card = document.querySelector("#magic-card");
+  const cardFront = document.querySelector("#magic-card-front");
+  const rankTop = document.querySelector("#magic-rank-top");
+  const suitTop = document.querySelector("#magic-suit-top");
+  const rankBottom = document.querySelector("#magic-rank-bottom");
+  const suitBottom = document.querySelector("#magic-suit-bottom");
+  const pipsEl = document.querySelector("#magic-pips");
+  if (!trigger || !modal || !card || !cardFront) return;
 
-  const openModal = () => {
+  const suits = ["♠", "♥", "♦", "♣"];
+  const ranks = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const deck = suits.flatMap((suit) => ranks.map((rank) => ({ rank, suit })));
+
+  let forceThreeDiamonds = false;
+
+  const renderCardFront = ({ rank, suit }) => {
+    const isRed = suit === "♥" || suit === "♦";
+    cardFront.classList.toggle("is-red", isRed);
+    rankTop.textContent = rank;
+    suitTop.textContent = suit;
+    rankBottom.textContent = rank;
+    suitBottom.textContent = suit;
+
+    pipsEl.className = "magic-card__pips";
+
+    if (rank === "A") {
+      pipsEl.classList.add("magic-card__pips--single");
+      pipsEl.innerHTML = `<span>${suit}</span>`;
+      return;
+    }
+
+    if (["J", "Q", "K"].includes(rank)) {
+      pipsEl.classList.add("magic-card__pips--single");
+      pipsEl.innerHTML = `
+        <div class="magic-card__court">
+          <span>${rank}</span>
+          <span class="magic-card__court-suit">${suit}</span>
+        </div>`;
+      return;
+    }
+
+    const count = Number(rank);
+    if (count >= 4) {
+      pipsEl.classList.add("magic-card__pips--grid");
+    }
+    pipsEl.innerHTML = Array.from({ length: count }, () => `<span>${suit}</span>`).join("");
+  };
+
+  const pickCard = () => {
+    if (forceThreeDiamonds) return { rank: "3", suit: "♦" };
+    return deck[Math.floor(Math.random() * deck.length)];
+  };
+
+  const openModal = (event) => {
+    forceThreeDiamonds = event.shiftKey;
+    card.classList.remove("is-flipped");
     modal.hidden = false;
   };
+
   const closeModal = () => {
     modal.hidden = true;
+    card.classList.remove("is-flipped");
+    forceThreeDiamonds = false;
   };
 
   trigger.addEventListener("click", openModal);
+
+  card.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (card.classList.contains("is-flipped")) {
+      closeModal();
+      return;
+    }
+    if (event.shiftKey) forceThreeDiamonds = true;
+    renderCardFront(pickCard());
+    card.classList.add("is-flipped");
+  });
+
   modal.addEventListener("click", closeModal);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !modal.hidden) closeModal();

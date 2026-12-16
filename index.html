@@ -245,21 +245,26 @@
     <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
   </button>
 
-  <!-- ===== Magic Easter Egg (3 of Diamonds) ===== -->
-  <div class="magic-modal" id="magic-modal" role="dialog" aria-modal="true" aria-label="다이아몬드 3 카드" hidden>
-    <div class="magic-card">
-      <div class="magic-card__corner magic-card__corner--top">
-        <span class="magic-card__rank">3</span>
-        <span class="magic-card__suit">♦</span>
+  <!-- ===== Magic Easter Egg (Playing Card) ===== -->
+  <div class="magic-modal" id="magic-modal" role="dialog" aria-modal="true" aria-label="트럼프 카드" hidden>
+    <div class="magic-card" id="magic-card">
+      <div class="magic-card__face magic-card__face--back" aria-hidden="true">
+        <div class="magic-card__back-pattern"></div>
       </div>
-      <div class="magic-card__pips" aria-hidden="true">
-        <span>♦</span>
-        <span>♦</span>
-        <span>♦</span>
-      </div>
-      <div class="magic-card__corner magic-card__corner--bottom" aria-hidden="true">
-        <span class="magic-card__rank">3</span>
-        <span class="magic-card__suit">♦</span>
+      <div class="magic-card__face magic-card__face--front is-red" id="magic-card-front">
+        <div class="magic-card__corner magic-card__corner--top">
+          <span class="magic-card__rank" id="magic-rank-top">3</span>
+          <span class="magic-card__suit" id="magic-suit-top">♦</span>
+        </div>
+        <div class="magic-card__pips" id="magic-pips" aria-hidden="true">
+          <span>♦</span>
+          <span>♦</span>
+          <span>♦</span>
+        </div>
+        <div class="magic-card__corner magic-card__corner--bottom" aria-hidden="true">
+          <span class="magic-card__rank" id="magic-rank-bottom">3</span>
+          <span class="magic-card__suit" id="magic-suit-bottom">♦</span>
+        </div>
       </div>
     </div>
   </div>
