@@ -410,7 +410,7 @@ const initProjects = () => {
 };
 
 /* =========================================================
-   8) Magic 이스터에그 (뒷면 → 클릭 시 뒤집기 / Shift+클릭 시 3♦ 고정)
+   8) Magic 이스터에그
    ========================================================= */
 const initMagic = () => {
   const trigger = document.querySelector("#magic-btn");
