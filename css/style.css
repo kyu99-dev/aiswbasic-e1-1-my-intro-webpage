@@ -6,17 +6,22 @@
   --color-primary: #6c5ce7;
   --color-primary-dark: #5a4bd4;
   --color-accent: #00cec9;
-  --color-bg: #ffffff;
-  --color-surface: #f5f6fa;
-  --color-card: #ffffff;
+  --color-bg: #f8f9ff;
+  --color-surface: rgba(245, 246, 250, 0.72);
+  --color-card: rgba(255, 255, 255, 0.88);
   --color-text: #2d3436;
   --color-text-muted: #636e72;
   --color-border: #e1e4e8;
   --color-danger: #e74c3c;
   --color-success: #00b894;
-  --header-bg: rgba(255, 255, 255, 0.7);
+  --header-bg: rgba(255, 255, 255, 0.78);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   --shadow-hover: 0 14px 34px rgba(108, 92, 231, 0.22);
+
+  /* Hero 우주 그라데이션 (Light: 밝은 여명 우주) */
+  --hero-nebula-1: rgba(108, 92, 231, 0.16);
+  --hero-nebula-2: rgba(0, 206, 201, 0.14);
+  --hero-nebula-3: rgba(99, 102, 241, 0.08);
 
   /* Fonts */
   --font-heading: "Poppins", "Noto Sans KR", sans-serif;
@@ -42,15 +47,20 @@
   --color-primary: #a29bfe;
   --color-primary-dark: #8b7ff0;
   --color-accent: #00cec9;
-  --color-bg: #12141c;
-  --color-surface: #1a1d29;
-  --color-card: #1f2330;
+  --color-bg: #080a16;
+  --color-surface: rgba(18, 22, 38, 0.72);
+  --color-card: rgba(26, 31, 50, 0.86);
   --color-text: #f1f2f6;
   --color-text-muted: #a4b0be;
   --color-border: #2c3040;
-  --header-bg: rgba(18, 20, 28, 0.72);
+  --header-bg: rgba(10, 12, 24, 0.78);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.55);
+
+  /* Hero 우주 그라데이션 (Dark: 깊은 우주 성운) */
+  --hero-nebula-1: rgba(124, 58, 237, 0.3);
+  --hero-nebula-2: rgba(6, 182, 212, 0.22);
+  --hero-nebula-3: rgba(99, 102, 241, 0.16);
 }
 
 /* =========================================================
@@ -72,6 +82,23 @@ body {
   background-color: var(--color-bg);
   line-height: 1.7;
   transition: background-color var(--transition), color var(--transition);
+  position: relative;
+}
+
+/* 전체 페이지 우주/별똥별 배경 캔버스 */
+.space-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+main,
+.footer {
+  position: relative;
+  z-index: 1;
 }
 
 h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
@@ -228,7 +255,7 @@ ul { list-style: none; }
 .nav__toggle.active .nav__toggle-bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 /* =========================================================
-   Hero
+   Hero (성운 그라데이션 + 전체 별똥별 캔버스와 조화)
    ========================================================= */
 .hero {
   min-height: 100vh;
@@ -236,9 +263,11 @@ ul { list-style: none; }
   place-items: center;
   text-align: center;
   position: relative;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 20% 20%, rgba(108, 92, 231, 0.18), transparent 40%),
-    radial-gradient(circle at 80% 30%, rgba(0, 206, 201, 0.16), transparent 42%);
+    radial-gradient(ellipse 65% 55% at 18% 24%, var(--hero-nebula-1), transparent 62%),
+    radial-gradient(ellipse 60% 50% at 84% 72%, var(--hero-nebula-2), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 62% 18%, var(--hero-nebula-3), transparent 55%);
 }
 .hero__container { padding-block: var(--header-h) var(--space-lg); }
 .hero__greeting { color: var(--color-text-muted); font-weight: 500; margin-bottom: var(--space-sm); }

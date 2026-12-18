@@ -500,6 +500,252 @@ const initMagic = () => {
 };
 
 /* =========================================================
+   9) 전체 페이지 우주 배경 + 별똥별(유성) 애니메이션
+      - 다크 모드: 어두운 밤하늘 + 빛나는 별과 유성
+      - 라이트 모드: 밝은 배경 + 어두운 별과 유성
+      - 외부 라이브러리 없이 순수 Canvas 2D API로 구현
+   ========================================================= */
+const initSpaceCanvas = () => {
+  const canvas = document.querySelector("#space-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const DARK_STAR_COLORS = ["#ffffff", "#e0e7ff", "#c4b5fd", "#a5f3fc", "#fde68a"];
+  const LIGHT_STAR_COLORS = ["#0f172a", "#1e1b4b", "#312e81", "#3b0764", "#1e293b"];
+
+  let width = 0;
+  let height = 0;
+  let stars = [];
+  let meteors = [];
+  let sparkles = [];
+  let animationId = null;
+  let nextMeteorAt = 0;
+
+  const isDarkTheme = () => root.getAttribute("data-theme") === "dark";
+
+  const createStars = () => {
+    const count = Math.min(200, Math.max(100, Math.floor((width * height) / 8500)));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 1.55 + 0.35,
+      baseAlpha: Math.random() * 0.55 + 0.2,
+      twinkleSpeed: Math.random() * 0.022 + 0.007,
+      phase: Math.random() * Math.PI * 2,
+      colorIndex: Math.floor(Math.random() * DARK_STAR_COLORS.length),
+    }));
+  };
+
+  const spawnMeteor = (now) => {
+    const startX = Math.random() * width * 0.9 + width * 0.1;
+    const startY = Math.random() * height * 0.45;
+    const angle = (Math.PI / 180) * (130 + Math.random() * 20); // 오른쪽 위 → 왼쪽 아래 대각선 낙하
+    const speed = 10 + Math.random() * 6;
+    meteors.push({
+      x: startX,
+      y: startY,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      length: 110 + Math.random() * 95,
+      life: 0,
+      maxLife: 44 + Math.random() * 24,
+    });
+    nextMeteorAt = now + 1000 + Math.random() * 1500;
+  };
+
+  const drawStar = (star, dark) => {
+    const twinkle = 0.5 + 0.5 * Math.sin(star.phase);
+    const alpha = star.baseAlpha * twinkle * (dark ? 1 : 0.72);
+    const color = dark ? DARK_STAR_COLORS[star.colorIndex] : LIGHT_STAR_COLORS[star.colorIndex];
+
+    ctx.beginPath();
+    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.fill();
+
+    // 큰 별에 은은한 십자 광채 추가
+    if (star.radius > 1.45) {
+      const flare = star.radius * 3;
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha * (dark ? 0.35 : 0.28);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(star.x - flare, star.y);
+      ctx.lineTo(star.x + flare, star.y);
+      ctx.moveTo(star.x, star.y - flare);
+      ctx.lineTo(star.x, star.y + flare);
+      ctx.stroke();
+    }
+  };
+
+  const drawMeteor = (meteor, opacity, dark) => {
+    const speed = Math.hypot(meteor.vx, meteor.vy);
+    const tailX = meteor.x - (meteor.vx / speed) * meteor.length;
+    const tailY = meteor.y - (meteor.vy / speed) * meteor.length;
+
+    const grad = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+    if (dark) {
+      grad.addColorStop(0, `rgba(255, 255, 255, ${opacity})`);
+      grad.addColorStop(0.25, `rgba(165, 243, 252, ${opacity * 0.75})`);
+      grad.addColorStop(0.6, `rgba(167, 139, 250, ${opacity * 0.3})`);
+      grad.addColorStop(1, "rgba(124, 58, 237, 0)");
+    } else {
+      grad.addColorStop(0, `rgba(15, 23, 42, ${opacity * 0.9})`);
+      grad.addColorStop(0.28, `rgba(49, 46, 129, ${opacity * 0.58})`);
+      grad.addColorStop(0.65, `rgba(108, 92, 231, ${opacity * 0.22})`);
+      grad.addColorStop(1, "rgba(108, 92, 231, 0)");
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(meteor.x, meteor.y);
+    ctx.lineTo(tailX, tailY);
+    ctx.stroke();
+
+    // 별똥별 머리 광채 (라이트 모드: 어두운 흑색 코어 + 인디고 오라 / 다크 모드: 백색 광채)
+    const headGlow = ctx.createRadialGradient(meteor.x, meteor.y, 0, meteor.x, meteor.y, 7);
+    if (dark) {
+      headGlow.addColorStop(0, `rgba(255, 255, 255, ${opacity})`);
+      headGlow.addColorStop(0.4, `rgba(165, 243, 252, ${opacity * 0.6})`);
+      headGlow.addColorStop(1, "rgba(165, 243, 252, 0)");
+    } else {
+      headGlow.addColorStop(0, `rgba(9, 11, 24, ${opacity * 0.95})`);
+      headGlow.addColorStop(0.45, `rgba(49, 46, 129, ${opacity * 0.45})`);
+      headGlow.addColorStop(1, "rgba(108, 92, 231, 0)");
+    }
+    ctx.fillStyle = headGlow;
+    ctx.beginPath();
+    ctx.arc(meteor.x, meteor.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  const drawFrame = (now) => {
+    const dark = isDarkTheme();
+    ctx.clearRect(0, 0, width, height);
+
+    for (const star of stars) {
+      if (!reducedMotion) {
+        star.phase += star.twinkleSpeed;
+      }
+      drawStar(star, dark);
+    }
+
+    if (reducedMotion) {
+      drawMeteor({ x: width * 0.72, y: height * 0.24, vx: -9, vy: 7, length: 130 }, 0.7, dark);
+      drawMeteor({ x: width * 0.34, y: height * 0.56, vx: -9, vy: 7, length: 95 }, 0.45, dark);
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    if (now > nextMeteorAt && meteors.length < 3) {
+      spawnMeteor(now);
+    }
+
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const meteor = meteors[i];
+      meteor.x += meteor.vx;
+      meteor.y += meteor.vy;
+      meteor.life += 1;
+
+      const progress = meteor.life / meteor.maxLife;
+      const opacity = Math.sin(progress * Math.PI);
+
+      if (Math.random() < 0.45 && sparkles.length < 60) {
+        sparkles.push({
+          x: meteor.x + (Math.random() - 0.5) * 4,
+          y: meteor.y + (Math.random() - 0.5) * 4,
+          radius: Math.random() * 1.2 + 0.4,
+          alpha: opacity * 0.75,
+          decay: 0.03 + Math.random() * 0.025,
+        });
+      }
+
+      drawMeteor(meteor, opacity, dark);
+
+      if (meteor.life >= meteor.maxLife || meteor.x < -160 || meteor.y > height + 160) {
+        meteors.splice(i, 1);
+      }
+    }
+
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const s = sparkles[i];
+      s.alpha -= s.decay;
+      if (s.alpha <= 0) {
+        sparkles.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? "#e0f2fe" : "#1e1b4b";
+      ctx.globalAlpha = s.alpha * (dark ? 1 : 0.75);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+  };
+
+  const loop = (now) => {
+    if (document.hidden) {
+      animationId = null;
+      return;
+    }
+    drawFrame(now);
+    animationId = requestAnimationFrame(loop);
+  };
+
+  const startLoop = () => {
+    if (reducedMotion || animationId || document.hidden) return;
+    nextMeteorAt = performance.now() + 450;
+    animationId = requestAnimationFrame(loop);
+  };
+
+  const stopLoop = () => {
+    if (!animationId) return;
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  };
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    createStars();
+    if (reducedMotion) drawFrame(0);
+  };
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  if (reducedMotion) {
+    const themeToggle = document.querySelector("#theme-toggle");
+    if (themeToggle) {
+      themeToggle.addEventListener("click", () => {
+        requestAnimationFrame(() => drawFrame(0));
+      });
+    }
+    return;
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  startLoop();
+};
+
+/* =========================================================
    초기화
    ========================================================= */
 const init = () => {
@@ -512,6 +758,7 @@ const init = () => {
   initForm();
   initProjects();
   initMagic();
+  initSpaceCanvas();
 };
 
 document.addEventListener("DOMContentLoaded", init);
